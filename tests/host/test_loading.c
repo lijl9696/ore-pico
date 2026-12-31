@@ -36,7 +36,7 @@ int main(void){
     uint8_t *bytes=pn_alloc(&pool,684*1216/2),*previous=pn_alloc(&pool,684*1216/2);pn_frame_t frame;
     assert(bytes && previous && pn_frame_bind(&frame,bytes,684*1216/2,684,1216));
     for(unsigned phase=0;phase<4;phase++){
-        pn_frame_clear(&frame,15);size_t before=pool.used;pn_w_loading_panda(&frame,214,470,phase);assert(pool.used==before);
+        pn_frame_clear(&frame,15);size_t before=pool.used;pn_w_loading_ore(&frame,214,470,phase);assert(pool.used==before);
         if(phase){assert(memcmp(previous,bytes,684*1216/2));}
         memcpy(previous,bytes,684*1216/2);
         for(int y=0;y<1216;y++)for(int x=0;x<684;x++)if(x<214 || x>=470 || y<470 || y>=614)assert(pn_frame_get(&frame,x,y)==15);
