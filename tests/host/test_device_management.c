@@ -456,7 +456,7 @@ int main(void){
         gesture_prefs.key2_long_action=PN_KEY2_LONG_HOME;
         unsigned exit_calls=screen_full_calls,exit_clears=clear_calls;
         handle_key(PN_KEY_2,PN_KEY_LONG);
-        assert(!reader_active() && home_mode && !*selected_path);
+        assert(!reader_active() && !home_mode && !*selected_path);
         assert(screen_full_calls==exit_calls+1 && clear_calls==exit_clears && last_screen_wave==&E0470_WAVEFORM && last_screen_mode==MODE_GC16);
         // 设置子页中即便配置为关闭，长按中键仍按三键规范逐级返回 / Settings subpages still navigate back on KEY2 long press even when reading action is Off.
         gesture_prefs.key2_long_action=PN_KEY2_LONG_OFF;
@@ -484,7 +484,7 @@ int main(void){
         assert(prepare_lock());locked=true;show_lock("");
         unsigned lock_clears=clear_calls,lock_shown=presents;
         resume_reader();
-        assert(!locked && home_mode && shelf_mode && shelf_draw_valid);
+        assert(!locked && !home_mode && shelf_mode && shelf_draw_valid);
         assert(clear_calls==lock_clears+1 && presents==lock_shown+1);
         assert(last_update_wave==&E0470_FULL_WAVEFORM && last_update_mode==MODE_GC16);
         assert(!atomic_load(&deep_clean_pending) && panel_known);

@@ -5269,6 +5269,7 @@ static void device_task(void *arg){
     status_bar_prefs=pn_status_bar_prefs_default();pn_status_bar_set_active(&status_bar_prefs);
     gesture_prefs=pn_gesture_prefs_default();pn_device_async_gestures(&async_port,&gesture_prefs);
     start_reader();pn_reader_input_t input={0};pn_tap_t tap={0};int hold_hit=-1;uint64_t hold_start=0,hold_last=0;bool hold_fired=false;uint64_t last_card=0,last_key=0,last_ui_retry=0,boot=now_ms();
+    bool card_absent=false; ///< 已确认拔卡，等待重新插入后自动重挂 / Card removal confirmed; auto-remount after reinsertion
     pn_async_scope_t scope;bool scope_active=false;pn_tap_press_t navigation_press={0};pn_shelf_gesture_t shelf_gesture={0};pn_root_swipe_t root_swipe={0};
 #define POWER_IDLE_ROUNDS 2000u ///< 约20秒：连续翻页/菜单/临帖期间保持240MHz与边沿秒唤醒，长时间静止后再降频浅睡 / About 20 s: stay at 240 MHz with instant edge wake during browsing, tucking into DFS/light sleep only after sustained idle
     bool battery_pending=false;uint64_t battery_retry=0; ///< 充电图标待更新及失败重试时点 / Pending charging icon and retry deadline
@@ -5385,16 +5386,25 @@ static void device_task(void *arg){
         if((prebuilding || index_migration.dir) && (available!=PN_EMPTY || locked || opening || reader_active() || !shelf_mode || !prebuild_power() ||
            transfer.impl || online_assets.impl || usb.open || ota_busy() || sd_media.usb_pending))identity_job_stop();
         if(!transfer.impl && !online_assets.impl && !usb.open && !ota.impl && now-last_card>=250){last_card=now;
-            if(sd_media.available && pn_device_card_presence()==PN_STALE_MEDIA){
+            pn_status_t presence=pn_device_card_presence();
+            if(sd_media.available && presence==PN_STALE_MEDIA){
+                card_absent=true;
+                // 拔卡期间锁存BSP失效，避免重新插卡后复用旧挂载缓存。/ Latch BSP invalidation while absent so reinsertion never reuses the old mount cache.
+                read_pico_sd_info_t card={0};(void)read_pico_sd_get_info(&card);
                 if(reader_active()){
                     if(epub.impl)(void)pn_epub_app_media_lost(&epub);else (void)pn_reader_app_media_lost(&reader);
                     if(!stop_reader())continue;
-                }else (void)pn_media_detach(&sd_media);
+                }
+                (void)pn_media_detach(&sd_media);
                 pn_reader_input_cancel(&input);
                 pn_wallpaper_ui_close(&wallpaper_ui);pn_font_manage_close(&font_manage);
                 if(!system_font_release())continue;
                 selected_path[0]=0;message("卡已移除","保留上次阅读位置\n插卡后点下方重试");
-            }
+            }else if(card_absent && !sd_media.available && presence==PN_OK && !sd_recovery.pending && status_page && !opening && !reader_active() && !locked){
+                // 插卡自动重挂并回到书架，无需重启或手动重试。/ Auto-remount and return to the shelf after reinsertion, with no reboot or manual retry.
+                card_absent=false;selected_path[0]=0;start_reader();
+            }else if(presence==PN_STALE_MEDIA)card_absent=true;
+            else if(presence==PN_OK && sd_media.available)card_absent=false;
         }
         if((async_port.input_active && available==PN_OK && queued.kind==PN_DASYNC_POWER) || (!async_port.input_active && now-last_key>=100)){last_key=now;if((async_port.input_active || read_pico_pmu_take_key_short()) && now-boot>=1000){pn_reader_input_cancel(&input);
                 if(usb.open){usb_return=true;usb_lock=true;usb_home=false;pn_device_usb_request_stop(&usb);}

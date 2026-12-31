@@ -4,12 +4,12 @@
 #include <assert.h>
 #include "device_sd.h"
 #include "read_pico.h"
-static bool present=true,mounted,probing,fail,stuck;
+static bool present=true,mounted,probing,fail,stuck,bad_info;
 static unsigned remounts,polls;
 esp_err_t read_pico_sd_get_info(read_pico_sd_info_t *i){
     if(probing && !stuck && ++polls>=3){probing=false;mounted=!fail;}
     *i=(read_pico_sd_info_t){.present=present,.mounted=mounted && present};
-    return probing?ESP_ERR_NOT_FINISHED:mounted?ESP_OK:ESP_FAIL;
+    return probing?ESP_ERR_NOT_FINISHED:bad_info?ESP_FAIL:mounted?ESP_OK:ESP_FAIL;
 }
 esp_err_t read_pico_sd_remount(void){remounts++;probing=true;mounted=false;polls=0;return ESP_ERR_NOT_FINISHED;}
 int main(void){
@@ -31,5 +31,9 @@ int main(void){
     assert(pn_device_sd_poll(&s,1100)==PN_BUSY && pn_device_sd_poll(&s,1200)==PN_BUSY && pn_device_sd_poll(&s,1300)==PN_OK);
     mounted=false;stuck=true;assert(pn_device_sd_prepare(&s,&media,1400)==PN_BUSY);
     assert(pn_device_sd_poll(&s,11400)==PN_IO && !s.pending);
+    /* 挂载缓存仍在但读取异常时重新挂载，不能直接报错。/ A cached mount with a query error remounts instead of failing.
+     */
+    mounted=true;present=true;probing=false;stuck=false;bad_info=true;assert(pn_device_sd_prepare(&s,&media,2000)==PN_BUSY && s.pending && remounts==6);
+    bad_info=false;assert(pn_device_sd_poll(&s,2100)==PN_BUSY && pn_device_sd_poll(&s,2200)==PN_BUSY && pn_device_sd_poll(&s,2300)==PN_OK && !s.pending && remounts==6);
     return 0;
 }

@@ -20,7 +20,8 @@ pn_status_t pn_device_sd_prepare(pn_device_sd_t *s,pn_media_t *media,uint64_t no
     if(!s || !media)return PN_INVALID;
     if(s->pending)return pn_device_sd_poll(s,now);
     read_pico_sd_info_t card={0};esp_err_t error=read_pico_sd_get_info(&card);
-    if(card.mounted && card.present)return error==ESP_OK?PN_OK:PN_IO;
+    // 只有已挂载且查询正常才复用；挂载缓存仍在但读取异常（例如热插拔后旧挂载失效）必须走重新挂载。/ Reuse only a healthy mount; a stale cached mount with a query error (for example after hot swap) must remount.
+    if(card.mounted && card.present && error==ESP_OK)return PN_OK;
     // 旧代立即失效，但必须等全部旧句柄关闭才能调用BSP卸载/重新挂载。/ Expire the old epoch immediately, but wait for all old handles before BSP unmount/remount.
     pn_status_t detached=pn_media_detach(media);if(detached!=PN_OK)return detached;
     if(!card.present)return PN_STALE_MEDIA;
