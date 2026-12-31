@@ -705,6 +705,8 @@ pn_status_t pn_wallpaper_save(const pn_wallpaper_store_t *store,const pn_media_l
     uint64_t sequence=status==PN_OK?current.sequence+1:1;if(!sequence)return PN_LIMIT;
     if(status==PN_CORRUPT){uint64_t seq;for(unsigned i=0;i<2;i++)if(peek(store,i,&seq)==PN_OK && seq>=sequence)sequence=seq+1;}
     unsigned target=which==0?1u:0u;
+    // 覆盖旧槽前先删除，LittleFS 写新文件时无需为旧槽预留双份空间；另一有效槽仍保留回退。 / Remove the old slot before writing so LittleFS does not need room for both copies; the other valid slot remains as fallback.
+    if(status==PN_OK || status==PN_CORRUPT)(void)remove(store->slots[target]);
     bool land_bitmap=bitmap_record(selection) && bitmap && bitmap->width==1216 && bitmap->height==684;
     unsigned save_ver=land_bitmap?VERSION_LANDSCAPE:VERSION_PORTRAIT;
     uint8_t header[HEADER];memcpy(header,"PNWP",4);put(header+4,save_ver,2);header[6]=(uint8_t)selection->mode;header[7]=(uint8_t)selection->transform.fit;header[8]=selection->transform.rotation;

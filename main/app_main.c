@@ -1463,7 +1463,11 @@ static void show_lock(const char *hint){
     if(lock_return==LOCK_RETURN_SETTINGS)sync_settings_prefs();
     reading_menu=false;pn_toc_ui_close(&toc);pn_bookmark_ui_cancel(&bookmarks);pn_dict_ui_close(&dict_ui);pn_footnote_ui_close(&footnote_ui);lp_menu.active=false;pn_style_ui_close(&styles);pn_font_ui_close(&fonts);pn_wallpaper_ui_close(&wallpaper_ui);pn_font_manage_close(&font_manage);pn_settings_ui_close(&settings_ui);
     status_page=true;shelf_mode=false;index_mode=false;search_mode=false;hub_mode=false;actions_mode=false;stats_mode=false;pn_excerpts_ui_close(&excerpts_ui);
-    uint8_t *pixels=pn_alloc_tagged(&pool,PN_MEM_FRAME,PN_WALLPAPER_BYTES);pn_frame_t frame;pn_font_t font={0};
+    uint8_t *pixels=pn_alloc_tagged(&pool,PN_MEM_FRAME,PN_WALLPAPER_BYTES);
+    // 锁屏必须尽量出图：内存紧张时直接借用上一页备份帧，再回收可丢弃缓存重试，最后才退回文字页。/ Always try to draw the lock screen: under memory pressure reuse the previous-page backup frame, then reclaim disposable caches before falling back to text.
+    if(!pixels && page_copy){pixels=page_copy;page_copy=NULL;}
+    if(!pixels){(void)pn_cache_reclaim(&pool,SIZE_MAX);pixels=pn_alloc_tagged(&pool,PN_MEM_FRAME,PN_WALLPAPER_BYTES);}
+    pn_frame_t frame;pn_font_t font={0};
     pn_lock_selection_t selection={.mode=PN_LOCK_DEFAULT,.hint=false},mask_sel={.mode=PN_LOCK_DEFAULT,.hint=false};
     pn_wallpaper_rotation_t rotation={0};uint64_t next_wallpaper=0,next_mask=0;uint32_t seed=0;
     pn_status_t status=pn_frame_bind(&frame,pixels,PN_WALLPAPER_BYTES,pn_ui_width(),pn_ui_height())?PN_OK:PN_NO_MEMORY;
@@ -1517,7 +1521,12 @@ static void show_lock(const char *hint){
         selection=(pn_lock_selection_t){.mode=PN_LOCK_CUSTOM};
     }
     if(selection.mode==PN_LOCK_SIMPLE || selection.mode==PN_LOCK_BOOK || (selection.mode==PN_LOCK_MASK && !(lock_from_body && page_copy)))selection=(pn_lock_selection_t){.mode=PN_LOCK_DEFAULT,.hint=false};
-    if(status==PN_OK)status=management_font_begin(&font,32);
+    // 自定义壁纸与遮罩已写入帧像素，不依赖界面字体；书签需要字体渲染文字。/ Custom wallpapers and masks already live in the frame and need no UI font; bookmarks need the font.
+    bool needs_font=selection.mode==PN_LOCK_BOOKMARK || selection.mode==PN_LOCK_SIMPLE;
+    if(status==PN_OK && needs_font){
+        status=management_font_begin(&font,32);
+        if(status!=PN_OK){(void)pn_cache_reclaim(&pool,SIZE_MAX);status=management_font_begin(&font,32);}
+    }
     if(status==PN_OK && selection.mode==PN_LOCK_BOOKMARK){
         pn_bookmark_lock_t snapshot=bookmark_lock;bookmark_lock_environment(&snapshot);
         if(*home_prefs.header)snprintf(snapshot.quote,sizeof snapshot.quote,"%s",home_prefs.header);
@@ -1526,7 +1535,16 @@ static void show_lock(const char *hint){
             ready=pn_cover_cached_one(&pool,&sd_media,cover_cache,&bookmark_lock_item,&cover,&display)==PN_OK;
         if(ready){if(*display.title)snapshot.book=display;}
         status=pn_bookmark_lock_render(&snapshot,ready?&cover:NULL,&font,selection.hint?hint:"",&frame);pn_free(cover_px);
+    }else if(status==PN_OK && (selection.mode==PN_LOCK_CUSTOM || selection.mode==PN_LOCK_MASK)){
+        // 已由记录加载或遮罩合成，无需再绘制。/ Already loaded from the record or composited with the mask; nothing else to draw.
+    }else if(status==PN_OK && selection.mode==PN_LOCK_DEFAULT){
+        status=pn_brand_image_render(&frame);
     }else if(status==PN_OK)status=pn_lock_render(&selection,&font,hint,&frame);
+    // 书签渲染失败时退回默认品牌锁屏，不再只剩几行文字的提示页。/ When bookmark rendering fails, fall back to the default brand lock screen instead of a text-only notice.
+    if(status!=PN_OK && selection.mode==PN_LOCK_BOOKMARK){
+        ESP_LOGW(TAG,"Bookmark lock render failed: %d; using default lock screen",(int)status);
+        status=pn_brand_image_render(&frame);
+    }
     // 锁屏画面生效前先触发整屏深度清屏，避免阅读正文或界面残影。/ Trigger a full deep clean before presenting the lock screen to eliminate reading/UI ghosting.
     if(status==PN_OK){atomic_store(&deep_clean_pending,true);status=present(NULL,&frame,PN_REFRESH_GC16);}
     if(status==PN_OK){
