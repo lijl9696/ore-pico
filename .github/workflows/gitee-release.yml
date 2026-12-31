@@ -1,0 +1,66 @@
+name: Mirror release packages to Gitee
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub tag to mirror (for example v0.8.0)
+        required: true
+        type: string
+      initialize_guides:
+        description: Replace Gitee README.md/README.en.md with download guides (first setup only)
+        required: false
+        default: false
+        type: boolean
+      previous_source:
+        description: Same-version rebuild only; exact archived prior source SHA (stable files are backed up first)
+        required: false
+        default: ''
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: gitee-release-mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 工具取主分支；包按事件标签选择，允许补同步旧版。 / Use the main-branch tool; select packages by tag to allow backfills.
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install OTA signature verifier
+        run: python3 -m pip install -r tools/requirements-ota.txt
+      - name: Test release mirroring
+        run: python3 -m unittest discover -s tests/tools -p test_sync_gitee_release.py -v
+      - name: Verify and mirror published packages
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          INITIALIZE_GUIDES: ${{ inputs.initialize_guides }}
+          PREVIOUS_SOURCE: ${{ inputs.previous_source }}
+        run: |
+          args=()
+          if [[ "$INITIALIZE_GUIDES" == "true" ]]; then args+=(--initialize-guides); fi
+          if [[ -n "$PREVIOUS_SOURCE" ]]; then args+=(--replace-stable-from "$PREVIOUS_SOURCE"); fi
+          for attempt in 1 2 3; do
+            if python3 tools/sync_gitee_release.py --tag "$RELEASE_TAG" --apply --wait-for-assets 180 --keep-recent-releases 5 "${args[@]}" --report build-dev/gitee-mirror.json; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            echo "Rechecking existing attachments before the next bounded sync attempt"
+            sleep 15
+          done
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: gitee-mirror-verification
+          path: build-dev/gitee-mirror.json

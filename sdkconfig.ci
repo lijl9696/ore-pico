@@ -1,0 +1,73 @@
+# CI 只验证代码能编过，不追求真机上的性能配置。
+# 120MHz flash + PSRAM、HPM 和温度补偿都依赖具体的 flash 型号（本机 Zbit 0x5E），
+# 在容器里既测不出来也没必要，所以这里退回到默认时序，其余保持和真机一致。
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+# 与产品的传输外部栈资格一致。/ Match the product's external transfer-stack qualification.
+CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM=y
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=32768
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
+CONFIG_ESP32S3_DATA_CACHE_64KB=y
+# 与产品的 PNG 解码栈预算一致。/ Match the product PNG decoding stack budget.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# 与产品一致使用SDK USB/WiFi共存，不手动切换pad；CI时序保持隔离。
+# Use SDK USB/WiFi coexistence like the product without manual pad switching; keep CI timing isolated.
+CONFIG_ESP_PHY_ENABLE_USB=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# 编译策略与板级一致，时钟保持隔离。/ Match board compilation while keeping clocks isolated.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_COMPILER_WARN_WRITE_STRINGS=y
+# 长文件名 API 与产品配置一致，保证中文路径按 UTF-8 往返。
+# Match the product filename API so Chinese paths round-trip as UTF-8.
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_API_ENCODING_UTF_8=y
+
+
+# SHA书目文件名与书签ID须完整保留。/ Preserve SHA filenames and bookmark IDs.
+CONFIG_LITTLEFS_OBJ_NAME_LEN=96
+# 频繁查找进度日志时从闪存映射读取元数据。/ Read frequent progress-directory metadata through the flash mapping.
+CONFIG_LITTLEFS_MMAP_PARTITION=y
+
+# 动态调频：空闲降到80MHz（仍为PLL时钟，不切MSPI低速），工作时由owner锁保持最高频；自动浅睡未启用。
+# DFS: idle drops to 80 MHz (still PLL, no MSPI low-speed switch); owners hold max while working; automatic light sleep stays off.
+CONFIG_PM_ENABLE=y
+# 自动浅睡：tickless空闲在无锁时进入浅睡；插电脑USB时保持唤醒，日志与网页刷写可用。
+# Automatic light sleep: tickless idle sleeps when no lock is held; stay awake while a USB host is connected for logs and web flashing.
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
+CONFIG_USJ_NO_AUTO_LS_ON_CONNECTION=y
+# 手动独占TF的USB MSC；不自动挂载或格式化。/ Manual exclusive TF MSC; no automatic mount/format.
+CONFIG_TINYUSB_MSC_ENABLED=y
+CONFIG_TINYUSB_MSC_BUFSIZE=8192
+CONFIG_TINYUSB_DESC_MANUFACTURER_STRING="Ore"
+CONFIG_TINYUSB_DESC_PRODUCT_STRING="Ore TF Card"
+CONFIG_TINYUSB_DESC_MSC_STRING="Ore TF Card"
+CONFIG_TINYUSB_MSC_MOUNT_PATH="/usb-unmounted"
+
+# OTA资格镜像：公钥可公开，私钥留在仓库外；实际回滚仍需设备验证。
+# OTA qualification image: public key only; keep signing secrets outside the repository and verify rollback on hardware.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_PN_DEVICE_OTA=y
+# 与板级一致使用PSRAM供给TLS握手，保留完整证书和签名校验。
+# Supply TLS handshakes from PSRAM like the board configuration, retaining full certificate and signature verification.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_PN_OTA_PUBLIC_KEY_HEX="04f2ce42405655dfa24054164f286172ec8c6bef48bd17a31b5b375f786f1ad586f52164ec09d0326d144d8277febd70f930a39b7225db7fbec0d7a133307085cd"
+
+# 传书网络：WiFi/lwIP动态缓冲优先放PSRAM，放大TCP窗口与套接字上限（网页80端口）。
+# Transfer networking: prefer PSRAM for WiFi/lwIP dynamic buffers, widen TCP windows and the socket limit (web listener on port 80).
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_LWIP_MAX_SOCKETS=16
+CONFIG_LWIP_TCP_WND_DEFAULT=17280
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=11520
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=16
+# 自有大静态表（波形派生、水波纹载体、旁图名缓存）可标EXT_RAM_BSS放PSRAM。/ Own large static tables (derived waveforms, ripple carrier, sidecar names) may use EXT_RAM_BSS in PSRAM.
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y

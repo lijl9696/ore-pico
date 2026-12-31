@@ -1,0 +1,12 @@
+{
+  "source_sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+  "license": "OFL-1.1",
+  "weight": 400,
+  "fonttools_version": "4.51.0",
+  "unicode_present": [
+    65,
+    31687,
+    40856
+  ],
+  "output_sha256": "15604ed7bbb2f68454b08ab821814662623ec99bd7233c6d0c3c0dc71866bdb2"
+}

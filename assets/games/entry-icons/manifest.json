@@ -1,0 +1,106 @@
+{
+  "generator": "Original pixel-art & OpenAI image_gen; deterministic grid normalization by build_game_entry_icons.py",
+  "usage": "Original game-launcher artwork; no external source artwork",
+  "palette_4bpp": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "pixel_order": "High two bits first, row-major",
+  "display_scale": 2,
+  "total_packed_bytes": 8192,
+  "icons": [
+    {
+      "name": "sudoku",
+      "file": "sudoku.png",
+      "width": 64,
+      "height": 64,
+      "levels": 4,
+      "png_bytes": 295,
+      "packed_bytes": 1024,
+      "png_sha256": "4e601ff89971af4fcc46180c8b10f77080539c54b77f2f30215147947cd8262b",
+      "packed_sha256": "1d4acc2f2c80e914fd73f74e43e8ffc7c1acb455ba006ab467d5c9129314076b",
+      "imagegen_source_sha256": "d9c9a749f9010feccf7c44adf2242aa6fbd24024720eafd27c8a486afaf9e984"
+    },
+    {
+      "name": "sokoban",
+      "file": "sokoban.png",
+      "width": 64,
+      "height": 64,
+      "levels": 4,
+      "png_bytes": 397,
+      "packed_bytes": 1024,
+      "png_sha256": "1ca964b7ac2b750809fcdf73e91b411270ce7c444da2e9503e38bb3a41ffb112",
+      "packed_sha256": "65f56ec3e22fb34cbab63136d0f8fec2ac18462a1008d71bfb07a35e85eabf9a",
+      "imagegen_source_sha256": "902e35691c58f8c07a7e399fd5791198f2337bd1e0d42de1bc214040c38618ba"
+    },
+    {
+      "name": "minesweeper",
+      "file": "minesweeper.png",
+      "width": 64,
+      "height": 64,
+      "levels": 4,
+      "png_bytes": 309,
+      "packed_bytes": 1024,
+      "png_sha256": "3b93897fef542af7ece368a2583e8563ae09f53270823b8628e8128c37dc443f",
+      "packed_sha256": "deb3ea2da1d7ed6bd34fe069bb54ebca69e304ceedb60bbe198fa06ac085fadc",
+      "imagegen_source_sha256": "2ad5f0d64b1b022683169d74da20a7d6796ac27f5cb6c35f4f1eb276a940ee1f"
+    },
+    {
+      "name": "nonogram",
+      "file": "nonogram.png",
+      "width": 64,
+      "height": 64,
+      "levels": 4,
+      "png_bytes": 310,
+      "packed_bytes": 1024,
+      "png_sha256": "5ccbbd998b8c5581acc297a89cfdb5a2db5555f553636771d71ba2ffd63c0c65",
+      "packed_sha256": "9d6daa6792dd3cc1b8c7813ce1664f32d09e062212ba43eb911464b601af32a4"
+    },
+    {
+      "name": "xiangqi",
+      "file": "xiangqi.png",
+      "width": 64,
+      "height": 64,
+      "levels": 4,
+      "png_bytes": 436,
+      "packed_bytes": 1024,
+      "png_sha256": "8cc858f0c8a1ef786bb936d7fbd98c6e944e9cf244fb768af8c5a2a7ed398452",
+      "packed_sha256": "01c4fb16cc68048e3219b84e3be41d841672ddbd5a74f43c83e99ccec245d3ad"
+    },
+    {
+      "name": "klotski",
+      "file": "klotski.png",
+      "width": 64,
+      "height": 64,
+      "levels": 4,
+      "png_bytes": 250,
+      "packed_bytes": 1024,
+      "png_sha256": "42098922ad6887f24822a4799b3b7729c381704be125acc66c2de69eada4f25e",
+      "packed_sha256": "c4c00241c6d2ab77e806dd35e5b5ec78eb51c962df3251b93802a19e6ff7366b"
+    },
+    {
+      "name": "tsumego",
+      "file": "tsumego.png",
+      "width": 64,
+      "height": 64,
+      "levels": 4,
+      "png_bytes": 269,
+      "packed_bytes": 1024,
+      "png_sha256": "042f77e12aeb78df0d2e1144dc92077013c462e5204a9eedab158583a555321c",
+      "packed_sha256": "281dfc46ceb9a945d250edd23c03cadd765cf178887727cdd80202d6da2e4fce"
+    },
+    {
+      "name": "scoundrel",
+      "file": "scoundrel.png",
+      "width": 64,
+      "height": 64,
+      "levels": 4,
+      "png_bytes": 321,
+      "packed_bytes": 1024,
+      "png_sha256": "5988ab1859f5cf92266bf4513be9786896c12707c0e6663031cbd983cb32e306",
+      "packed_sha256": "949afbd0b03d8524ad856c2b8126b9a2300bf00c5f1f3fb95514cfc0c182947f"
+    }
+  ]
+}
