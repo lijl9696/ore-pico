@@ -3500,7 +3500,7 @@ int pn_settings_ui_hit(const pn_settings_ui_t *ui,int x,int y){
     if(u->orient_modal)return hit_orient_modal(u,x,y);
     if(u->profiles.active)return pn_layout_picker_hit(&u->profiles,x,y);
     if(u->screen==SCREEN_MAIN){
-        if(y>=nav_y){int tab=pn_w_navigation_hit(x,y);return tab==PN_NAV_HOME?PN_SETUI_HOME:tab==PN_NAV_LIBRARY?PN_SETUI_SHELF:tab==PN_NAV_TRANSFER?PN_SETUI_TRANSFER:-1;}
+        if(y>=nav_y){int tab=pn_w_navigation_hit(x,y);return tab==PN_NAV_HOME?PN_SETUI_SHELF:tab==PN_NAV_LIBRARY?PN_SETUI_HOME:tab==PN_NAV_TRANSFER?PN_SETUI_TRANSFER:-1;}
         if(pn_ui_landscape()){
             if(x>=LM_LEFT_X && x<LM_LEFT_X+LM_COL_W){
                 if(y>=LM_TOP_CARD_Y && y<LM_TOP_CARD_Y+LM_ROW_H)return PN_SETUI_GLOBAL_STYLE;

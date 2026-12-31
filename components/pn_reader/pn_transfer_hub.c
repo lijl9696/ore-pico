@@ -90,7 +90,7 @@ pn_status_t pn_transfer_hub_render(pn_font_t *font,pn_frame_t *frame,const pn_tr
 int pn_transfer_hub_hit(const pn_transfer_hub_info_t *info,int x,int y){
     int lw=pn_ui_width(),lh=pn_ui_height();
     if(!info || x<0 || x>=lw || y<0 || y>=lh)return -1;
-    if(y>=pn_w_nav_y()){int tab=pn_w_navigation_hit(x,y);return tab==PN_NAV_HOME?PN_HUB_HOME:tab==PN_NAV_LIBRARY?PN_HUB_SHELF:tab==PN_NAV_SETTINGS?PN_HUB_SETTINGS:-1;}
+    if(y>=pn_w_nav_y()){int tab=pn_w_navigation_hit(x,y);return tab==PN_NAV_HOME?PN_HUB_SHELF:tab==PN_NAV_LIBRARY?PN_HUB_HOME:tab==PN_NAV_SETTINGS?PN_HUB_SETTINGS:-1;}
     if(pn_ui_landscape()){
         if(x>=L_LEFT_X && x<L_LEFT_X+L_COL_W){
             if(y>=L_CARD_Y && y<L_CARD_Y+L_ROW_H)return info->hotspot?PN_HUB_HOTSPOT:-1;

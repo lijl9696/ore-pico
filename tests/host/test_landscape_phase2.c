@@ -202,8 +202,8 @@ static void test_landscape_home_2x2(pn_pool_t *pool, pn_font_t *font) {
     assert(pn_shelf_hit_ex(page, 824, 564, &opt) == PN_SHELF_PREVIOUS);
     assert(pn_shelf_hit_ex(page, 980, 564, &opt) == -1);
     // Bottom 4-item navigation bar
-    assert(pn_shelf_hit_ex(page, 152, 640, &opt) == PN_SHELF_READING_HOME);
-    assert(pn_shelf_hit_ex(page, 456, 640, &opt) == PN_SHELF_HOME);
+    assert(pn_shelf_hit_ex(page, 152, 640, &opt) == PN_SHELF_HOME);
+    assert(pn_shelf_hit_ex(page, 456, 640, &opt) == PN_SHELF_READING_HOME);
     assert(pn_shelf_hit_ex(page, 760, 640, &opt) == PN_SHELF_TRANSFER);
     assert(pn_shelf_hit_ex(page, 1064, 640, &opt) == PN_SHELF_MENU);
 
@@ -718,8 +718,8 @@ static void test_landscape_phase2_polish_and_bg(pn_pool_t *pool, pn_font_t *font
     assert(pn_transfer_hub_hit(&tinfo, 200, 400) == PN_HUB_ONLINE);
     assert(pn_transfer_hub_hit(&tinfo, 200, 480) == PN_HUB_USB);
     assert(pn_transfer_hub_hit(&tinfo, 800, 210) == PN_HUB_STORAGE);
-    assert(pn_transfer_hub_hit(&tinfo, 152, 646) == PN_HUB_HOME);
-    assert(pn_transfer_hub_hit(&tinfo, 456, 646) == PN_HUB_SHELF);
+    assert(pn_transfer_hub_hit(&tinfo, 152, 646) == PN_HUB_SHELF);
+    assert(pn_transfer_hub_hit(&tinfo, 456, 646) == PN_HUB_HOME);
     assert(pn_transfer_hub_hit(&tinfo, 1064, 646) == PN_HUB_SETTINGS);
     dump_pgm_if_requested("08_landscape_transfer_hub.pgm", &frame);
 

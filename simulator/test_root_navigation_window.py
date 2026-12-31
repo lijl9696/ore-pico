@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as folder:
         assert len(frames)==2 and frames[0].read_bytes()!=frames[1].read_bytes(),out
         out,frames=run('press:600:1150,move:80:1150,release:80:1150,wait:30,close-window','move'+str(feedback),feedback)
         assert out.count('navigation press hit=')==1 and 'settings command=' not in out and len(frames)==2,out
-        out,frames=run('tap:600:1150,tap:250:1150,tap:450:1150,tap:80:1150,close-window','roots'+str(feedback),feedback)
+        out,frames=run('tap:600:1150,tap:80:1150,tap:450:1150,tap:250:1150,close-window','roots'+str(feedback),feedback)
         assert out.count('navigation press hit=')==4 and 'hub open status=0' in out and frames[-1].read_bytes()==frames[0].read_bytes(),out
         out,_=run('settings,press:100:700,move:80:1150,release:80:1150,close-window','slide'+str(feedback),feedback)
         assert 'navigation press hit=' not in out and 'settings command=' not in out,out

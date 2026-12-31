@@ -214,7 +214,7 @@ int main(void){
     wifi_probe.impl=&time_result;probe_scan=true;assert(observe_scene() && scene.settings && scene.radio==PN_RF_SCAN);
     probe_scan=false;assert(observe_scene() && scene.settings && scene.radio==PN_RF_PROBE);wifi_probe.impl=NULL;
     assert(pn_settings_ui_event(&settings_ui,PN_SETUI_BACK,present,NULL)==PN_OK && pn_settings_ui_screen(&settings_ui)==0);
-    assert(root_navigation_hit(80,1150)==PN_SETUI_HOME && root_navigation_hit(342,888)==-1);
+    assert(root_navigation_hit(80,1150)==PN_SETUI_SHELF && root_navigation_hit(342,888)==-1);
     root_merge_checks();
     assert(pn_settings_ui_event(&settings_ui,PN_SETUI_REFRESH,present,NULL)==PN_OK && pn_settings_ui_screen(&settings_ui)==2);
     assert(root_navigation_hit(80,1150)==-1);

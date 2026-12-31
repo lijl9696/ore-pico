@@ -13,7 +13,7 @@ int main(void){
     pn_transfer_hub_info_t info={.hotspot=true,.lan=false,.online=false,.storage="共 29.7 GB · 可用 12.1 GB"};
     assert(pn_transfer_hub_render(&font,&frame,&info)==PN_OK && font.pixels==24);
     assert(pn_transfer_hub_hit(&info,300,230)==PN_HUB_HOTSPOT && pn_transfer_hub_hit(&info,300,326)==-1 && pn_transfer_hub_hit(&info,300,422)==-1 && pn_transfer_hub_hit(&info,300,518)==-1);
-    assert(pn_transfer_hub_hit(&info,100,1150)==PN_HUB_HOME && pn_transfer_hub_hit(&info,260,1150)==PN_HUB_SHELF && pn_transfer_hub_hit(&info,430,1150)==-1 && pn_transfer_hub_hit(&info,600,1150)==PN_HUB_SETTINGS);
+    assert(pn_transfer_hub_hit(&info,100,1150)==PN_HUB_SHELF && pn_transfer_hub_hit(&info,260,1150)==PN_HUB_HOME && pn_transfer_hub_hit(&info,430,1150)==-1 && pn_transfer_hub_hit(&info,600,1150)==PN_HUB_SETTINGS);
     info.lan=true;info.lan_name="家里的WiFi";assert(pn_transfer_hub_render(&font,&frame,&info)==PN_OK && pn_transfer_hub_hit(&info,300,326)==PN_HUB_LAN);
     info.online=true;assert(pn_transfer_hub_render(&font,&frame,&info)==PN_OK && pn_transfer_hub_hit(&info,300,422)==PN_HUB_ONLINE);
     info.usb=true;assert(pn_transfer_hub_render(&font,&frame,&info)==PN_OK && pn_transfer_hub_hit(&info,300,518)==PN_HUB_USB && pn_transfer_hub_hit(&info,300,620)==-1 && pn_transfer_hub_hit(&info,300,740)==-1);

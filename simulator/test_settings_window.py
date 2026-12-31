@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert 'bookmark_ui open status=0 mode=1 count=1' in out and out.count('lock_preview wake status=0')==2,out
     # 同一组绑定在四个一级页的真实触控入口生效。/ Exercise both bindings on each root using ordinary pointer events.
     run('settings,tap:100:318,tap:264:162,tap:342:538,tap:342:778,tap:342:730,tap:342:904,back,back')
-    for tab,view in ((80,16),(255,17),(428,11),(596,8)):
+    for tab,view in ((80,17),(255,16),(428,11),(596,8)):
         out=run(f'tap:{tab}:1150,press:340:800,release:340:440,press:340:420,release:340:810,enter,press:340:800,release:340:440')
         refresh=[line for line in out.splitlines() if line.startswith('root full refresh')]
         assert refresh==[f'root full refresh view={view} status=0']*2,out

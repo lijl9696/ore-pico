@@ -610,7 +610,7 @@ static pn_status_t home_render(const pn_catalog_page_t *page,pn_font_t *font,pn_
         home_recent(page,font,frame,covers,options->home_recent_style,selected);
     if(s==PN_OK && (!page->count || (page->count==1 && !home_spines(options)))){s=pn_font_size(font,26);if(s==PN_OK)s=pn_w_text_ex(font,frame,"下一本，从书库里挑选。",32,HOME_BOOKS_Y+48,620,PN_ALIGN_LEFT,PN_UI_MUTED,false);}
     if(s==PN_OK && !page->count){s=pn_font_size(font,28);if(s==PN_OK)s=pn_w_button(font,frame,"传入图书",32,HOME_BOOKS_Y+82,620,88,0);}
-    if(s==PN_OK)s=pn_w_navigation(font,frame,PN_NAV_HOME);
+    if(s==PN_OK)s=pn_w_navigation(font,frame,PN_NAV_LIBRARY);
     pn_status_t restored=pn_font_size(font,original);return s==PN_OK?restored:s;
 }
 /* 缺封面时用两个完整字符作排版标记，避免重复的窄栏书名折行。/ Two complete characters form a typographic monogram instead of repeating narrow wrapped titles. */
@@ -1143,7 +1143,7 @@ static pn_status_t home_render_landscape(const pn_catalog_page_t *page,pn_font_t
     }
 
     // 6. 底部极简纯图标 4 项导航栏 / Bottom minimalist icon-only 4-item navigation bar
-    if(s==PN_OK){s=pn_font_size(font,20);if(s==PN_OK)s=pn_w_navigation(font,frame,PN_NAV_HOME);}
+    if(s==PN_OK){s=pn_font_size(font,20);if(s==PN_OK)s=pn_w_navigation(font,frame,PN_NAV_LIBRARY);}
     pn_status_t restored=pn_font_size(font,original);return s==PN_OK?restored:s;
 }
 /// 分类胶囊文案：选中分类显示分类名，否则显示“分类”；最多四个UTF-8字符，超出以省略号收尾。/ Category chip text: active folder name or "分类"; at most four UTF-8 characters with ellipsis.
@@ -1321,7 +1321,7 @@ static pn_status_t shelf_render_landscape(const pn_catalog_page_t *page,pn_font_
         char total[32];snprintf(total,sizeof total,"共 %zu 本",page->total);
         if(s==PN_OK)s=pn_w_text_ex(font,frame,total,984,584,200,PN_ALIGN_RIGHT,5,false);
     }
-    if(s==PN_OK){s=pn_font_size(font,20);if(s==PN_OK)s=pn_w_navigation(font,frame,PN_NAV_LIBRARY);}
+    if(s==PN_OK){s=pn_font_size(font,20);if(s==PN_OK)s=pn_w_navigation(font,frame,PN_NAV_HOME);}
     if(s==PN_OK && options->folder_choices)s=folder_dialog(options,font,frame);
     pn_status_t restored=pn_font_size(font,original);return s==PN_OK?restored:s;
 }
@@ -1439,7 +1439,7 @@ pn_status_t pn_shelf_render_ex(const pn_catalog_page_t *page,pn_font_t *font,pn_
     // 底部页码与轻触翻页区（<  1 / N  >），不触碰左右边缘空白区。/ Centered page number flanked by compact tap paging arrows (<  1 / N  >), keeping outer margins inert.
     if(s==PN_OK && page->count && page->total)s=shelf_pager(page,font,frame,(unsigned)visible,INFO_Y);
     // 固定底栏：书架 / 传书 / 设置。/ Fixed bottom bar: shelf / transfer / settings.
-    if(s==PN_OK){s=pn_font_size(font,24);if(s==PN_OK)s=pn_w_navigation(font,frame,PN_NAV_LIBRARY);}
+    if(s==PN_OK){s=pn_font_size(font,24);if(s==PN_OK)s=pn_w_navigation(font,frame,PN_NAV_HOME);}
     if(s==PN_OK && options->folder_choices)s=folder_dialog(options,font,frame);
     pn_status_t restored=pn_font_size(font,original);return s==PN_OK?restored:s;
 }
@@ -1525,7 +1525,8 @@ int pn_shelf_hit_ex(const pn_catalog_page_t *page,int x,int y,const pn_shelf_opt
         return -1;
     }
     int nav_y=pn_w_nav_y();
-    if(y>=nav_y){int tab=pn_w_navigation_hit(x,y);return tab==PN_NAV_HOME?PN_SHELF_READING_HOME:tab==PN_NAV_LIBRARY?PN_SHELF_HOME:tab==PN_NAV_TRANSFER?PN_SHELF_TRANSFER:tab==PN_NAV_SETTINGS?PN_SHELF_MENU:-1;}
+    // 底栏第一格（房子）返回书架主页，第二格（书本）切到阅读首页「负一屏」。/ Tab 1 (home) returns to the shelf home; tab 2 (shelf) opens the reading dashboard side screen.
+    if(y>=nav_y){int tab=pn_w_navigation_hit(x,y);return tab==PN_NAV_HOME?PN_SHELF_HOME:tab==PN_NAV_LIBRARY?PN_SHELF_READING_HOME:tab==PN_NAV_TRANSFER?PN_SHELF_TRANSFER:tab==PN_NAV_SETTINGS?PN_SHELF_MENU:-1;}
     if(pn_ui_landscape()){
         if(options->home){
             // 左上「正在阅读」卡 / Top-left Currently Reading card

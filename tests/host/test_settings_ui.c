@@ -542,7 +542,7 @@ int main(int argc,char **argv){
         assert(pn_home_prefs_load_dir(&media,root,&saved)==PN_OK && !saved.banner_hide_text);
     }
     assert(pn_settings_ui_event(&ui,PN_SETUI_BACK,present,NULL)==PN_OK && pn_settings_ui_event(&ui,PN_SETUI_BACK,present,NULL)==PN_OK && pn_settings_ui_screen(&ui)==0);
-    assert(pn_settings_ui_hit(&ui,100,1150)==PN_SETUI_HOME && pn_settings_ui_hit(&ui,260,1150)==PN_SETUI_SHELF && pn_settings_ui_hit(&ui,430,1150)==PN_SETUI_TRANSFER && pn_settings_ui_hit(&ui,600,1150)==-1);
+    assert(pn_settings_ui_hit(&ui,100,1150)==PN_SETUI_SHELF && pn_settings_ui_hit(&ui,260,1150)==PN_SETUI_HOME && pn_settings_ui_hit(&ui,430,1150)==PN_SETUI_TRANSFER && pn_settings_ui_hit(&ui,600,1150)==-1);
     assert(pn_settings_ui_event(&ui,PN_SETUI_TRANSFER,present,NULL)==PN_OK && ui.request==PN_SETUI_TRANSFER && ui.active);ui.request=0;
     /* 屏幕刷新与方向（刷新策略、翻页刷新、界面切换动效、屏幕方向 + 立即全刷）。
      * Screen Refresh (clean 3 sections: strategy, page-turn effect, UI transition effect + Full Refresh). */
